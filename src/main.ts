@@ -120,7 +120,9 @@ async function bootstrap(): Promise<void> {
   const world = new WorldBuilder(scene);
   await world.build(map);
 
-  const source: SimulationSource = useMock ? new MockWorld(map, seed) : new SimulationEngine(map, initialScene, { seed });
+  const source: SimulationSource = useMock
+    ? new MockWorld(map, seed)
+    : new SimulationEngine(map, initialScene, { seed, act1Handover: map.id === 'map_street' });
   const loop = new GameLoop(source, tickMsForMap(map));
 
   const worldState = new WorldStateView(scene, map);
@@ -287,7 +289,7 @@ async function bootstrap(): Promise<void> {
     if (
       map.id === 'map_street' &&
       !actTransition &&
-      snapshot.status === 'playing' &&
+      snapshot.status !== 'defeat' &&
       snapshot.mara.hasMedicalKit &&
       Math.max(
         Math.abs(snapshot.mara.position.row - map.extractionPoint.row),

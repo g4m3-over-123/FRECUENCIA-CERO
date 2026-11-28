@@ -146,6 +146,8 @@ export interface SimulationEngineOptions {
   initialBarricades?: number;
   customAgents?: readonly AgentSpawnConfig[];
   maxLogs?: number;
+  /** When true (Act I browser campaign on map_street), fuel/battery/refuge belong to Act II. */
+  act1Handover?: boolean;
 }
 
 const DEFAULT_MARA_INPUT: MaraInputState = {
@@ -1049,9 +1051,17 @@ export class SimulationEngine {
             this.transitionToScene(3, 'Medicine secured; horde alerted across the district');
           }
         } else if (pickup.kind === 'fuel') {
+          if (this.options.act1Handover) {
+            pickup.collected = false;
+            continue;
+          }
           this.mara.hasFuel = true;
           this.pushLog('gameplay', `Fuel collected at (${pickup.position.row},${pickup.position.col})`);
         } else if (pickup.kind === 'battery') {
+          if (this.options.act1Handover) {
+            pickup.collected = false;
+            continue;
+          }
           this.mara.hasBattery = true;
           this.pushLog('gameplay', `Battery collected at (${pickup.position.row},${pickup.position.col})`);
         }
