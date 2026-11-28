@@ -413,7 +413,7 @@ export class SimulationEngine {
    * Direct helper for UI button or key Q to launch an acoustic decoy immediately.
    */
   triggerDecoy(targetCoord?: GridCoord): SoundEvent | null {
-    if (this.status !== 'playing' || this.mara.decoysRemaining <= 0) return null;
+    if (this.status !== 'playing' || this.paused || this.mara.decoysRemaining <= 0) return null;
 
     const result = updateMaraState(
       this.mara,
@@ -443,7 +443,7 @@ export class SimulationEngine {
    * Direct helper for UI button or key E to place a barricade that blocks the graph cell.
    */
   placeBarricade(targetCoord?: GridCoord): boolean {
-    if (this.status !== 'playing' || this.mara.barricadesRemaining <= 0) return false;
+    if (this.status !== 'playing' || this.paused || this.mara.barricadesRemaining <= 0) return false;
 
     const occupied = this.livingAgentPositions();
     const protectedCells = [this.refugePosition, this.extractionPosition];

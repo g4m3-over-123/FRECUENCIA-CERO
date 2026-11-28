@@ -9,8 +9,8 @@
     "col": 5
   },
   "extractionPoint": {
-    "row": 31,
-    "col": 58
+    "row": 33,
+    "col": 7
   },
   "cells": [
     {
@@ -15546,7 +15546,7 @@
     {
       "row": 31,
       "col": 58,
-      "type": "extraction",
+      "type": "street",
       "walkable": true,
       "cost": 1
     },
@@ -16128,7 +16128,7 @@
     {
       "row": 33,
       "col": 7,
-      "type": "street",
+      "type": "extraction",
       "walkable": true,
       "cost": 1
     },

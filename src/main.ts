@@ -237,10 +237,15 @@ async function bootstrap(): Promise<void> {
     setPlaying(false);
     sceneManager.unlockPointer();
     resumeAfterTutorial = () => {
-      if (!wasPaused) source.setPaused(false);
-      loop.refresh();
-      setPlaying(true);
-      sceneManager.lockPointer();
+      if (!wasPaused) {
+        source.setPaused(false);
+        loop.refresh();
+        setPlaying(true);
+        sceneManager.lockPointer();
+      } else {
+        loop.refresh();
+      }
+      panel.update(loop.latest(), telemetry(loop.latest()));
     };
     guide.openTutorial();
   };
@@ -326,7 +331,10 @@ async function bootstrap(): Promise<void> {
         void startGame();
       },
       onPauseChange: (paused) => {
+        if (guide.isTutorialOpen()) return;
         source.setPaused(paused);
+        setPlaying(!paused && loop.latest().status === 'playing');
+        if (paused) sceneManager.unlockPointer();
         loop.refresh();
         panel.update(loop.latest(), telemetry(loop.latest()));
       },
@@ -393,14 +401,21 @@ async function bootstrap(): Promise<void> {
         openTutorial();
         break;
       case 'KeyQ':
-        if (loop.isRunning()) loop.send({ type: 'decoy' });
+        if (loop.isRunning() && !loop.latest().paused && !guide.isTutorialOpen()) loop.send({ type: 'decoy' });
         break;
       case 'KeyE':
-        if (loop.isRunning()) loop.send({ type: 'barricade' });
+        if (loop.isRunning() && !loop.latest().paused && !guide.isTutorialOpen()) loop.send({ type: 'barricade' });
         break;
       case 'KeyP':
-        source.setPaused(!loop.latest().paused);
-        loop.refresh();
+        if (guide.isTutorialOpen() || !loop.isRunning() || loop.latest().status !== 'playing') break;
+        {
+          const nextPaused = !loop.latest().paused;
+          source.setPaused(nextPaused);
+          setPlaying(!nextPaused);
+          if (nextPaused) sceneManager.unlockPointer();
+          loop.refresh();
+          panel.update(loop.latest(), telemetry(loop.latest()));
+        }
         break;
     }
   });
@@ -417,7 +432,7 @@ async function bootstrap(): Promise<void> {
 
   let lastStatus = loop.latest().status;
   sceneManager.start((dt) => {
-    if (loop.isRunning() && loop.latest().status === 'playing') player.update(dt);
+    if (loop.isRunning() && loop.latest().status === 'playing' && !loop.latest().paused) player.update(dt);
     const frame = loop.frame(dt);
     worldState.update(frame.current, dt);
     agents.sync(frame);
